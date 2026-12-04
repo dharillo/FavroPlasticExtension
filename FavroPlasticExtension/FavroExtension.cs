@@ -217,7 +217,7 @@ namespace Codice.Client.IssueTracker.FavroExtension
 
         private string GetDecryptedPassword(string encryptedPassword)
         {
-            return CryptoServices.GetDecryptedPassword(encryptedPassword);
+            return PasswordProtection.Decrypt(encryptedPassword);
         }
 
         private IFavroConnection CreateConnection(IssueTrackerConfiguration connectionConfiguration)

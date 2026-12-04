@@ -7,21 +7,19 @@ on:
 
 jobs:
   build:
-    # The projects are classic .NET Framework 4.7 csproj files, so build on Windows.
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: microsoft/setup-msbuild@v2
-      - uses: NuGet/setup-nuget@v2
-      - name: Restore packages
-        run: nuget restore FavroPlasticExtension.sln
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
       - name: Build
-        run: msbuild /p:Configuration=Release FavroPlasticExtension.sln
-      - name: Install NUnit console runner
-        run: nuget install NUnit.ConsoleRunner -Version 3.18.3 -OutputDirectory testrunner
+        run: dotnet build FavroPlasticExtension.sln -c Release
       - name: Test
-        run: testrunner\NUnit.ConsoleRunner.3.18.3\tools\nunit3-console.exe FavroPlasticExtensionTests\bin\Release\FavroPlasticExtensionTests.dll
+        run: dotnet test FavroPlasticExtension.sln -c Release --no-build
+      - name: Publish extension
+        run: dotnet publish FavroPlasticExtension/FavroPlasticExtension.csproj -c Release -o publish
       - uses: actions/upload-artifact@v4
         with:
           name: FavroPlasticExtension
-          path: FavroPlasticExtension/bin/Release/FavroPlasticExtension.dll
+          path: publish

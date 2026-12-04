@@ -43,6 +43,8 @@ namespace FavroPlasticExtension.Favro.API
         [TestCase(Category = CATEGORY_GET_CARD)]
         public void GetCard_SequentialId_OrganizationIdNotSet_ShouldThrow()
         {
+            // Arrange
+            organization = string.Empty;
             // Assert
             var exception = Assert.Throws<InvalidOperationException>(() => sut.GetCard(CARD_SEQUENTIAL_ID));
             Assert.AreEqual("An organization ID must be selected before retrieving information from Favro", exception.Message);

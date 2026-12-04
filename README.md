@@ -10,33 +10,32 @@ This project is still under development. Some functionalities may not work as ex
 
 ## Installation
 
-There are two options to install the plugin in your local client. You can build the plugin library from the source code or download the `FavroPlasticExtension.dll` artifact produced by the [GitHub Actions build](https://github.com/dharillo/FavroPlasticExtension/actions/workflows/build.yml).
-You also need Microsoft .NET Framework 4.7 runtime installed in your machine.
+There are two options to install the plugin in your local client. You can build the plugin library from the source code or download the `FavroPlasticExtension` artifact (the whole folder) produced by the [GitHub Actions build](https://github.com/dharillo/FavroPlasticExtension/actions/workflows/build.yml).
+
+The extension is a `netstandard2.0` library, the same kind the Plastic SCM / Unity Version Control client uses for its own extensions, so it works on Windows, Linux and macOS clients. It is compiled against the `issuetrackerinterface.dll` from the client version 11.0.16.10784 (kept in `lib/`). That assembly is embedded in the client executables and is not copied to the output.
 
 ### Build from source
 
 Prerequisites:
 
-- [Visual Studio 2019 Community](https://visualstudio.microsoft.com/en/vs/)
+- [.NET SDK 8.0](https://dotnet.microsoft.com/download) (any platform)
 - Git
 
 Steps:
 
 1. Clone this repository into your local computer.
-2. Open the solution *FavroPlasticExtension.sln*
-3. Select the *Release* configuration
-4. Build the *FavroPlasticExtension* project
-5. Copy the *FavroPlasticExtension.dll* library to your Plastic SCM extensions folder. Usually located at *C:\Program Files\PlasticSCM5\client\extensions*. There you will need to create a new folder for this extension library named *favro* and copy the dll inside.
-6. Modify the customextensions.conf file adding the following line at the end ```Favro=extensions/favro/FavroPlasticExtension.dll```
+2. Run `dotnet test FavroPlasticExtension.sln` to build and run the tests.
+3. Run `dotnet publish FavroPlasticExtension/FavroPlasticExtension.csproj -c Release -o publish`. The `publish` folder contains `FavroPlasticExtension.dll` and its dependencies (`FavroPlasticExtension.deps.json`, `log4net.dll`, `Newtonsoft.Json.dll`, ...).
+4. Copy the whole `publish` folder into a new `favro` folder inside the extensions folder of your Plastic SCM client (for example *C:\Program Files\PlasticSCM5\client\extensions* on Windows or */opt/plasticscm5/client/extensions* on Linux).
+5. Register the extension in the client. The official extensions are registered in the `client.conf` file:
+   ```xml
+   <Extensions>
+       <Extension AssemblyFile="<plasticscm_install_path>/client/extensions/favro/FavroPlasticExtension.dll" />
+   </Extensions>
+   ```
+   Older versions of the client read the `customextensions.conf` file instead, adding the line ```Favro=extensions/favro/FavroPlasticExtension.dll```. Which one applies to your client version has not been verified for this extension.
 
-If you want to debug the plugin:
-
-1. Clone this repository into your local computer.
-2. Open the solution *FavroPlasticExtension.sln* as Administrator
-3. Open the project *FavroPlasticExtension* properties page and go to Debug tab to set the "Start external program:" option to the path of the plastic client executable (usually *C:\Program Files\PlasticSCM5\client\plastic.exe*)
-3. Select the *Debug* configuration
-4. Select the project *FavroPlasticExtension* as startup project
-5. Launch the Visual Studio debugger (F5), if your Plastic install directory is the default (*C:\Program Files\PlasticSCM5*) it will work without problems
+Debugging: build the *Debug* configuration, copy the output to the extensions folder as above and attach your IDE debugger to the Plastic SCM client process.
 
 ## Plugin configuration
 
