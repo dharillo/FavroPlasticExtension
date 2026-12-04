@@ -1,6 +1,8 @@
 # Favro - Plastic SCM integration
 
-[![Build Status](https://travis-ci.org/dharillo/FavroPlasticExtension.svg?branch=master)](https://travis-ci.org/dharillo/FavroPlasticExtension)
+Issue tracker extension for Plastic SCM (now Unity Version Control) that uses Favro cards as tasks.
+
+[![Build and test](https://github.com/dharillo/FavroPlasticExtension/actions/workflows/build.yml/badge.svg)](https://github.com/dharillo/FavroPlasticExtension/actions/workflows/build.yml)
 
 ## Important
 
@@ -8,7 +10,7 @@ This project is still under development. Some functionalities may not work as ex
 
 ## Installation
 
-There are two options to install the plugin in your local client. You can build the plugin library from the source code or you can download an already built library from the [distribution](distribution) folder.
+There are two options to install the plugin in your local client. You can build the plugin library from the source code or download the `FavroPlasticExtension.dll` artifact produced by the [GitHub Actions build](https://github.com/dharillo/FavroPlasticExtension/actions/workflows/build.yml).
 You also need Microsoft .NET Framework 4.7 runtime installed in your machine.
 
 ### Build from source
@@ -55,6 +57,7 @@ The parameters that you will need to configure are:
 
 The code of this project was developed using the following documentation
 
-- [Plastic SCM extensions guide](https://www.plasticscm.com/documentation/extensions/plastic-scm-version-control-task-and-issue-tracking-guide#WritingPlasticSCMcustomextensions)
+- [Plastic SCM extensions guide](https://web.archive.org/web/20241114205855/https://docs.plasticscm.com/extensions/plastic-scm-version-control-task-and-issue-tracking-guide) (archived copy, see the *Writing Plastic SCM custom extensions* chapter; the original page has been removed from the official site)
+- [Unity Version Control: global issue tracker configuration](https://docs.unity.com/en-us/unity-version-control/vcs-plugins/issue-tracking/global-extension)
 - [Favro API Reference](https://favro.com/developer/)
 - [Liquid Planner Plastic SCM Extension](https://github.com/dharillo/LiquidPlannerPlasticExtension)

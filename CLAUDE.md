@@ -4,22 +4,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-A Plastic SCM issue-tracker extension that integrates Favro (cards = tasks, branches named `<prefix><cardId><suffix>`). It builds to a single DLL (`FavroPlasticExtension.dll`) that the Plastic client loads via `customextensions.conf`. See README.md for install/debug steps and the meaning of each configuration parameter.
+A Plastic SCM issue-tracker extension that integrates Favro (cards = tasks, branches named `<prefix><cardId><suffix>`). It builds to a single DLL (`FavroPlasticExtension.dll`) that the Plastic client loads via `customextensions.conf` (see the contract section below). See README.md for install/debug steps and the meaning of each configuration parameter.
 
 ## Build & test
 
-.NET Framework 4.7 classic-style csproj (not SDK-style); builds with msbuild/Visual Studio, or mono + msbuild on Linux. CI (`.travis.yml`) is the reference:
+.NET Framework 4.7 classic-style csproj (not SDK-style), so CI (`.github/workflows/build.yml`) builds on `windows-latest` with msbuild; there is no local toolchain in the cloud container (no mono/msbuild). The equivalent commands:
 
 ```bash
 nuget restore FavroPlasticExtension.sln
 msbuild /p:Configuration=Release FavroPlasticExtension.sln
-nuget install NUnit.Console -Version 3.10.0 -OutputDirectory testrunner
-mono ./testrunner/NUnit.ConsoleRunner.3.10.0/tools/nunit3-console.exe ./FavroPlasticExtensionTests/bin/Release/FavroPlasticExtensionTests.dll
+nuget install NUnit.ConsoleRunner -Version 3.18.3 -OutputDirectory testrunner
+testrunner/NUnit.ConsoleRunner.3.18.3/tools/nunit3-console.exe FavroPlasticExtensionTests/bin/Release/FavroPlasticExtensionTests.dll
 ```
 
 Run a single test/fixture with NUnit's `--where`, e.g. `--where "test =~ GetCard"`.
 
-No linter is configured. The Plastic SDK assemblies (`issuetrackerinterface.dll`, `utils.dll`, `log4net.dll`) are checked in under `lib/` and referenced by HintPath; everything else comes from NuGet (`packages.config`, Newtonsoft.Json, NUnit, Moq).
+No linter is configured. The Plastic SDK assemblies (`issuetrackerinterface.dll`, `utils.dll`, `log4net.dll`) are checked in under `lib/` and referenced by HintPath; they are old copies and have not been compared with the current Unity Version Control client's DLL. Everything else comes from NuGet (`packages.config`: Newtonsoft.Json, NUnit, Moq).
+
+## Plastic SCM / Unity VCS extension contract
+
+The official authoring guide was removed from the Plastic/Unity sites; the last copy is the Wayback snapshot linked in README.md (guide last updated Nov 2021). Per that guide:
+
+- A class library referencing `issuetrackerinterface.dll` implements `IPlasticIssueTrackerExtensionFactory` (`GetConfiguration`, `GetIssueTrackerExtension`, `GetIssueTrackerName`) and `IPlasticIssueTrackerExtension` (`Connect`, `Disconnect`, `GetExtensionName`, `GetPendingTasks` x2, `GetTaskForBranch`, `GetTasksForBranches`, `LoadTasks`, `LogCheckinResult`, `MarkTaskAsOpen`, `OpenTaskExternally`, `TestConnection`, `UpdateLinkedTasksToChangeset`).
+- Config parameters have `Name`, `Value`, `Type` (`Host`, `User`, `Password`, `Label`, `BranchPrefix`, `Text`, `Boolean`) and `IsGlobal` (global value from the server's `plastic-global-config` repo vs. local per-user value). Only one each of Host/User/Password is allowed.
+- Registration is a line in `customextensions.conf` in the client folder (`Name=relative/path/to.dll`). Official extensions use a `client.conf` `<Extensions><Extension AssemblyFile="..."/></Extensions>` entry (Unity docs); whether custom ones still work through `customextensions.conf` on current clients is unverified.
+- Release notes 11.0.16.x: `issuetrackerinterface.dll` is now netstandard2.0; extensions must target .NET Framework 4.0+.
 
 ## Architecture
 
