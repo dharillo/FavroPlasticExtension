@@ -10,7 +10,29 @@ This project is still under development. Some functionalities may not work as ex
 
 ## Installation
 
-There are two options to install the plugin in your local client. You can build the plugin library from the source code or download the `FavroPlasticExtension` artifact (the whole folder) produced by the [GitHub Actions build](https://github.com/dharillo/FavroPlasticExtension/actions/workflows/build.yml).
+### Quick install (Linux)
+
+You do not need to compile anything. The installer downloads the latest [release](https://github.com/dharillo/FavroPlasticExtension/releases/latest), checks its checksum, copies the extension to the `extensions/favro` folder of your client and registers it in `customextensions.conf`. It asks for administrator rights (`sudo`) only if your client folder is not writable by you.
+
+```bash
+curl -fsSL https://github.com/dharillo/FavroPlasticExtension/releases/latest/download/install.sh | bash
+```
+
+If you prefer to read the script before running it, download `install.sh` from the release page (or from the `installer` folder of this repository) and run it with `bash install.sh`. Close the client completely and open it again afterwards, then select *Favro* in *Preferences > Issue trackers*.
+
+Options (pass them after `bash -s --` when piping, for example `... | bash -s -- --uninstall`):
+
+- `--client-dir DIR`: client folder (the one that contains `extensions`). It is detected automatically at `/opt/plasticscm5/client`.
+- `--version X.Y.Z`: install a specific release instead of the latest one.
+- `--package FILE_OR_URL`: install from a local `FavroPlasticExtension.tar.gz`.
+- `--uninstall`: remove the extension and its registration. Your saved settings are kept.
+- `--dry-run`: show what would be done without changing anything.
+
+The script has been tested on Linux against a simulated client folder. The macOS and Windows client folders are not detected: on macOS you can try `--client-dir`, and on Windows follow the manual steps below.
+
+### Manual install
+
+You can also build the plugin library from the source code (below) or download the `FavroPlasticExtension` artifact (the whole folder) produced by the [GitHub Actions build](https://github.com/dharillo/FavroPlasticExtension/actions/workflows/build.yml) and copy it by hand.
 
 The extension is a `netstandard2.0` library, the same kind the Plastic SCM / Unity Version Control client uses for its own extensions, so it works on Windows, Linux and macOS clients. It is compiled against the `issuetrackerinterface.dll` from the client version 11.0.16.10784 (kept in `lib/`), and has been tested with that client version on Linux. That assembly is embedded in the client executables and is not copied to the output. When the extension loads it writes the interface version it was loaded against to the client log (`favroextension - Favro issue tracker ... is initialized (issuetrackerinterface ...)`), which is the first thing to check if it stops working after the client is updated.
 

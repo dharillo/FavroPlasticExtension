@@ -20,6 +20,10 @@ Run a single test/fixture with `dotnet test --filter "FullyQualifiedName~GetCard
 
 No linter is configured. `lib/issuetrackerinterface.dll` (assembly version 11.0.16.10784, extracted from the Linux client, where it is embedded in `cm`/`linplasticx`) is the only checked-in binary: it is referenced with `Private=false` because the client provides it at runtime. Other dependencies come from NuGet (log4net 3.x, Newtonsoft.Json 13.x; tests: NUnit 3, Moq 4.16).
 
+## Distribution
+
+`.github/workflows/release.yml` runs on a `v*` tag: it tests, publishes, and attaches `FavroPlasticExtension.tar.gz` (+ `.sha256`) and `installer/install.sh` to a GitHub release. `install.sh` (bash, Linux; `--client-dir` for other layouts) downloads the latest release, verifies the checksum, replaces `<client>/extensions/favro/` and rewrites the `Favro=` line of `customextensions.conf` (backup at `customextensions.conf.favro.bak`); it uses `sudo` only when the client folder is not writable, and supports `--uninstall`, `--dry-run`, `--package` and `FAVRO_DOWNLOAD_BASE_URL`. Lint it with `shellcheck installer/install.sh` and test it against a fake client folder (`mkdir -p fake/extensions`) with `--package`; the release download and the `sudo` path are untested end to end until a real release exists.
+
 ## Plastic SCM / Unity VCS extension contract
 
 The official authoring guide was removed from the Plastic/Unity sites; the last copy is the Wayback snapshot linked in README.md (guide last updated Nov 2021). Per that guide:

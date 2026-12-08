@@ -1,0 +1,35 @@
+name: Release
+
+# Publishing a tag such as v1.0.0 builds the extension and attaches to a GitHub release:
+#  - FavroPlasticExtension.tar.gz (+ .sha256): the compiled extension with its dependencies
+#  - install.sh: installs it in a Plastic SCM / Unity Version Control client
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Test
+        run: dotnet test FavroPlasticExtension.sln -c Release
+      - name: Publish extension
+        run: dotnet publish FavroPlasticExtension/FavroPlasticExtension.csproj -c Release -p:Version="${GITHUB_REF_NAME#v}" -o publish
+      - name: Package
+        run: |
+          tar -czf FavroPlasticExtension.tar.gz --exclude='*.pdb' -C publish .
+          sha256sum FavroPlasticExtension.tar.gz > FavroPlasticExtension.tar.gz.sha256
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            FavroPlasticExtension.tar.gz FavroPlasticExtension.tar.gz.sha256 installer/install.sh \
+            --title "$GITHUB_REF_NAME" --generate-notes
