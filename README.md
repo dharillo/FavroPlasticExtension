@@ -52,6 +52,14 @@ The parameters that you will need to configure are:
 - **CollectionId**: The identifier of a Favro Collection, used to filter cards for a specific project. You can know this ID easly by looking at the Favro URL once logged in. The URL will be something similar to: ```https://favro.com/organization/<organization_id>/<collection_id>```. The *collection_id* part is the one needed.
 - **WidgetCommonId**: The identifier of a Favro Widget (a Board or a Baglog), used to filter cards for a specific project even more. You can know this ID from the Board/Backlog options menu "(...)" -> "Link to this board/backlog". The URL will be something similar to: ```https://favro.com/widget/<organization_id>/<widget_common_id>```. The *widget_common_id* part is the one needed.
 
+### About the stored credentials
+
+The Plastic SCM client saves the *Password* parameter in your user configuration folder (`~/.plastic4` on Linux and macOS, `%LOCALAPPDATA%\plastic4` on Windows). It does so with a fixed-key obfuscation that is part of the client itself, not real encryption: anyone who can read that file can recover the value. To limit the exposure:
+
+- Use a Favro API token instead of your account password, and revoke it if it leaks or you stop using the extension.
+- Keep the configuration file readable only by your user (for example `chmod 600` on Linux and macOS).
+- Do not put the user or the password in the server `plastic-global-config` repository: both are local parameters of this extension on purpose.
+
 ## References
 
 The code of this project was developed using the following documentation
