@@ -27,13 +27,13 @@ Steps:
 2. Run `dotnet test FavroPlasticExtension.sln` to build and run the tests.
 3. Run `dotnet publish FavroPlasticExtension/FavroPlasticExtension.csproj -c Release -o publish`. The `publish` folder contains `FavroPlasticExtension.dll` and its dependencies (`FavroPlasticExtension.deps.json`, `log4net.dll`, `Newtonsoft.Json.dll`, ...).
 4. Copy the whole `publish` folder into a new `favro` folder inside the extensions folder of your Plastic SCM client (for example *C:\Program Files\PlasticSCM5\client\extensions* on Windows or */opt/plasticscm5/client/extensions* on Linux).
-5. Register the extension in the client. The official extensions are registered in the `client.conf` file:
-   ```xml
-   <Extensions>
-       <Extension AssemblyFile="<plasticscm_install_path>/client/extensions/favro/FavroPlasticExtension.dll" />
-   </Extensions>
+5. Register the extension in the `customextensions.conf` file of the client (`client/customextensions.conf`; the client ships an example at `client/config_samples/customextensions.conf`). Add one line with a name and the path to the DLL, relative to the `client` folder:
+   ```text
+   Favro=extensions/favro/FavroPlasticExtension.dll
    ```
-   Older versions of the client read the `customextensions.conf` file instead, adding the line ```Favro=extensions/favro/FavroPlasticExtension.dll```. Which one applies to your client version has not been verified for this extension.
+6. Restart the client. *Favro* will be listed in *Preferences > Issue trackers*.
+
+This was verified on the Linux client 11.x. Note that registering the DLL in `client.conf` (`<Extensions><Extension AssemblyFile="..."/></Extensions>`, the way the official extensions are documented) makes the client load it but does **not** list it in the Preferences dialog, so use `customextensions.conf` and do not register it in both places.
 
 Debugging: build the *Debug* configuration, copy the output to the extensions folder as above and attach your IDE debugger to the Plastic SCM client process.
 
