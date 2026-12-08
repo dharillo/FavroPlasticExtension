@@ -1,6 +1,8 @@
 # Favro - Plastic SCM integration
 
-[![Build Status](https://travis-ci.org/dharillo/FavroPlasticExtension.svg?branch=master)](https://travis-ci.org/dharillo/FavroPlasticExtension)
+Issue tracker extension for Plastic SCM (now Unity Version Control) that uses Favro cards as tasks.
+
+[![Build and test](https://github.com/dharillo/FavroPlasticExtension/actions/workflows/build.yml/badge.svg)](https://github.com/dharillo/FavroPlasticExtension/actions/workflows/build.yml)
 
 ## Important
 
@@ -8,33 +10,32 @@ This project is still under development. Some functionalities may not work as ex
 
 ## Installation
 
-There are two options to install the plugin in your local client. You can build the plugin library from the source code or you can download an already built library from the [distribution](distribution) folder.
-You also need Microsoft .NET Framework 4.7 runtime installed in your machine.
+There are two options to install the plugin in your local client. You can build the plugin library from the source code or download the `FavroPlasticExtension` artifact (the whole folder) produced by the [GitHub Actions build](https://github.com/dharillo/FavroPlasticExtension/actions/workflows/build.yml).
+
+The extension is a `netstandard2.0` library, the same kind the Plastic SCM / Unity Version Control client uses for its own extensions, so it works on Windows, Linux and macOS clients. It is compiled against the `issuetrackerinterface.dll` from the client version 11.0.16.10784 (kept in `lib/`), and has been tested with that client version on Linux. That assembly is embedded in the client executables and is not copied to the output. When the extension loads it writes the interface version it was loaded against to the client log (`favroextension - Favro issue tracker ... is initialized (issuetrackerinterface ...)`), which is the first thing to check if it stops working after the client is updated.
 
 ### Build from source
 
 Prerequisites:
 
-- [Visual Studio 2019 Community](https://visualstudio.microsoft.com/en/vs/)
+- [.NET SDK 8.0](https://dotnet.microsoft.com/download) (any platform)
 - Git
 
 Steps:
 
 1. Clone this repository into your local computer.
-2. Open the solution *FavroPlasticExtension.sln*
-3. Select the *Release* configuration
-4. Build the *FavroPlasticExtension* project
-5. Copy the *FavroPlasticExtension.dll* library to your Plastic SCM extensions folder. Usually located at *C:\Program Files\PlasticSCM5\client\extensions*. There you will need to create a new folder for this extension library named *favro* and copy the dll inside.
-6. Modify the customextensions.conf file adding the following line at the end ```Favro=extensions/favro/FavroPlasticExtension.dll```
+2. Run `dotnet test FavroPlasticExtension.sln` to build and run the tests.
+3. Run `dotnet publish FavroPlasticExtension/FavroPlasticExtension.csproj -c Release -o publish`. The `publish` folder contains `FavroPlasticExtension.dll` and its dependencies (`FavroPlasticExtension.deps.json`, `log4net.dll`, `Newtonsoft.Json.dll`, ...).
+4. Copy the whole `publish` folder into a new `favro` folder inside the extensions folder of your Plastic SCM client (for example *C:\Program Files\PlasticSCM5\client\extensions* on Windows or */opt/plasticscm5/client/extensions* on Linux).
+5. Register the extension in the `customextensions.conf` file of the client (`client/customextensions.conf`; the client ships an example at `client/config_samples/customextensions.conf`). Add one line with a name and the path to the DLL, relative to the `client` folder:
+   ```text
+   Favro=extensions/favro/FavroPlasticExtension.dll
+   ```
+6. Restart the client. *Favro* will be listed in *Preferences > Issue trackers*.
 
-If you want to debug the plugin:
+This was verified on the Linux client 11.x. Note that registering the DLL in `client.conf` (`<Extensions><Extension AssemblyFile="..."/></Extensions>`, the way the official extensions are documented) makes the client load it but does **not** list it in the Preferences dialog, so use `customextensions.conf` and do not register it in both places.
 
-1. Clone this repository into your local computer.
-2. Open the solution *FavroPlasticExtension.sln* as Administrator
-3. Open the project *FavroPlasticExtension* properties page and go to Debug tab to set the "Start external program:" option to the path of the plastic client executable (usually *C:\Program Files\PlasticSCM5\client\plastic.exe*)
-3. Select the *Debug* configuration
-4. Select the project *FavroPlasticExtension* as startup project
-5. Launch the Visual Studio debugger (F5), if your Plastic install directory is the default (*C:\Program Files\PlasticSCM5*) it will work without problems
+Debugging: build the *Debug* configuration, copy the output to the extensions folder as above and attach your IDE debugger to the Plastic SCM client process.
 
 ## Plugin configuration
 
@@ -51,10 +52,19 @@ The parameters that you will need to configure are:
 - **CollectionId**: The identifier of a Favro Collection, used to filter cards for a specific project. You can know this ID easly by looking at the Favro URL once logged in. The URL will be something similar to: ```https://favro.com/organization/<organization_id>/<collection_id>```. The *collection_id* part is the one needed.
 - **WidgetCommonId**: The identifier of a Favro Widget (a Board or a Baglog), used to filter cards for a specific project even more. You can know this ID from the Board/Backlog options menu "(...)" -> "Link to this board/backlog". The URL will be something similar to: ```https://favro.com/widget/<organization_id>/<widget_common_id>```. The *widget_common_id* part is the one needed.
 
+### About the stored credentials
+
+The Plastic SCM client saves the *Password* parameter in your user configuration folder (`~/.plastic4` on Linux and macOS, `%LOCALAPPDATA%\plastic4` on Windows). It does so with a fixed-key obfuscation that is part of the client itself, not real encryption: anyone who can read that file can recover the value. To limit the exposure:
+
+- Use a Favro API token instead of your account password, and revoke it if it leaks or you stop using the extension.
+- Keep the configuration file readable only by your user (for example `chmod 600` on Linux and macOS).
+- Do not put the user or the password in the server `plastic-global-config` repository: both are local parameters of this extension on purpose.
+
 ## References
 
 The code of this project was developed using the following documentation
 
-- [Plastic SCM extensions guide](https://www.plasticscm.com/documentation/extensions/plastic-scm-version-control-task-and-issue-tracking-guide#WritingPlasticSCMcustomextensions)
+- [Plastic SCM extensions guide](https://web.archive.org/web/20241114205855/https://docs.plasticscm.com/extensions/plastic-scm-version-control-task-and-issue-tracking-guide) (archived copy, see the *Writing Plastic SCM custom extensions* chapter; the original page has been removed from the official site)
+- [Unity Version Control: global issue tracker configuration](https://docs.unity.com/en-us/unity-version-control/vcs-plugins/issue-tracking/global-extension)
 - [Favro API Reference](https://favro.com/developer/)
 - [Liquid Planner Plastic SCM Extension](https://github.com/dharillo/LiquidPlannerPlasticExtension)

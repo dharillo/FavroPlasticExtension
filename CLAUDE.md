@@ -4,22 +4,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-A Plastic SCM issue-tracker extension that integrates Favro (cards = tasks, branches named `<prefix><cardId><suffix>`). It builds to a single DLL (`FavroPlasticExtension.dll`) that the Plastic client loads via `customextensions.conf`. See README.md for install/debug steps and the meaning of each configuration parameter.
+A Plastic SCM issue-tracker extension that integrates Favro (cards = tasks, branches named `<prefix><cardId><suffix>`). It builds to a single DLL (`FavroPlasticExtension.dll`) that the Plastic client loads via `customextensions.conf` (see the contract section below). See README.md for install/debug steps and the meaning of each configuration parameter.
 
 ## Build & test
 
-.NET Framework 4.7 classic-style csproj (not SDK-style); builds with msbuild/Visual Studio, or mono + msbuild on Linux. CI (`.travis.yml`) is the reference:
+SDK-style projects: the extension is `netstandard2.0` and the tests are `net8.0`, so everything builds and tests on Linux with the .NET 8 SDK (`apt-get install -y dotnet-sdk-8.0` in the cloud container). CI is `.github/workflows/build.yml`.
 
 ```bash
-nuget restore FavroPlasticExtension.sln
-msbuild /p:Configuration=Release FavroPlasticExtension.sln
-nuget install NUnit.Console -Version 3.10.0 -OutputDirectory testrunner
-mono ./testrunner/NUnit.ConsoleRunner.3.10.0/tools/nunit3-console.exe ./FavroPlasticExtensionTests/bin/Release/FavroPlasticExtensionTests.dll
+dotnet build FavroPlasticExtension.sln -c Release
+dotnet test FavroPlasticExtension.sln -c Release
+dotnet publish FavroPlasticExtension/FavroPlasticExtension.csproj -c Release -o publish   # DLL + dependencies to deploy
 ```
 
-Run a single test/fixture with NUnit's `--where`, e.g. `--where "test =~ GetCard"`.
+Run a single test/fixture with `dotnet test --filter "FullyQualifiedName~GetCard"` (NUnit; test classes are partial `FavroApiFacadeTests.<Method>.cs`).
 
-No linter is configured. The Plastic SDK assemblies (`issuetrackerinterface.dll`, `utils.dll`, `log4net.dll`) are checked in under `lib/` and referenced by HintPath; everything else comes from NuGet (`packages.config`, Newtonsoft.Json, NUnit, Moq).
+No linter is configured. `lib/issuetrackerinterface.dll` (assembly version 11.0.16.10784, extracted from the Linux client, where it is embedded in `cm`/`linplasticx`) is the only checked-in binary: it is referenced with `Private=false` because the client provides it at runtime. Other dependencies come from NuGet (log4net 3.x, Newtonsoft.Json 13.x; tests: NUnit 3, Moq 4.16).
+
+## Plastic SCM / Unity VCS extension contract
+
+The official authoring guide was removed from the Plastic/Unity sites; the last copy is the Wayback snapshot linked in README.md (guide last updated Nov 2021). Per that guide:
+
+- A class library referencing `issuetrackerinterface.dll` implements `IPlasticIssueTrackerExtensionFactory` (`GetConfiguration`, `GetIssueTrackerExtension`, `GetIssueTrackerName`) and `IPlasticIssueTrackerExtension` (`Connect`, `Disconnect`, `GetExtensionName`, `GetPendingTasks` x2, `GetTaskForBranch`, `GetTasksForBranches`, `LoadTasks`, `LogCheckinResult`, `MarkTaskAsOpen`, `OpenTaskExternally`, `TestConnection`, `UpdateLinkedTasksToChangeset`).
+- Config parameters have `Name`, `Value`, `Type` (`Host`, `User`, `Password`, `Label`, `BranchPrefix`, `Text`, `Boolean`) and `IsGlobal` (global value from the server's `plastic-global-config` repo vs. local per-user value). Only one each of Host/User/Password is allowed.
+- Registration: a line `Name=relative/path/to.dll` in `customextensions.conf` in the client folder. Verified on the Linux client 11.x (the `client/config_samples/customextensions.conf` sample exists). Registering the DLL in `client.conf` `<Extensions>` (used by the official extensions) loads it but does not list it in Preferences > Issue trackers, so use only `customextensions.conf`.
+- Release notes 11.0.16.x: `issuetrackerinterface.dll` is now netstandard2.0. The official Jira extension (client 11.x) is a netstandard2.0 assembly shipped with a `deps.json`; this repo mirrors that. The current interface assembly was inspected directly: `IPlasticIssueTrackerExtension` and its factory still have exactly the methods listed above. It also defines optional `IDevOpsTaskOperationsFactory` (`GetDevOpsTaskOperations(List<IssueTrackerConfigurationParameter>)`) and `IDevOpsTaskOperations` (`CheckConnection`, `GetStatus`, `UpdateStatus`, `FindTaskIdsByStatus`), used by Jira for DevOps/mergebot features and not implemented here.
+- The client stores `Password` parameters as `|SoC|` + Base64 TripleDES; the extension must decode them itself (`PasswordProtection.cs`; the old `utils.dll` `CryptoServices` is gone). Covered by `PasswordProtectionTests` using vectors from the Jira extension.
 
 ## Architecture
 
@@ -37,4 +46,4 @@ Three layers, top to bottom:
 ## Notes
 
 - Source files carry an LGPL license header and a UTF-8 BOM; keep both when creating files.
-- `FavroApiFacade` is `internal`; the test project gets access via `InternalsVisibleTo` in `Properties/AssemblyInfo.cs`.
+- `FavroApiFacade` is `internal`; the test project gets access via `InternalsVisibleTo` items in `FavroPlasticExtension.csproj`.

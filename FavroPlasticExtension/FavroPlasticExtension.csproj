@@ -1,83 +1,29 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{EE317B58-63A7-4480-9EC2-C860682B5253}</ProjectGuid>
-    <OutputType>Library</OutputType>
+    <!-- Plastic SCM / Unity Version Control loads extensions as netstandard2.0 assemblies -->
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
     <RootNamespace>FavroPlasticExtension</RootNamespace>
     <AssemblyName>FavroPlasticExtension</AssemblyName>
-    <TargetFrameworkVersion>v4.7</TargetFrameworkVersion>
+    <Description>Plastic SCM extension to use Favro as issue tracker</Description>
+    <Version>1.0.0</Version>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug</OutputPath>
-    <DefineConstants>DEBUG;</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <ConsolePause>false</ConsolePause>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <Optimize>true</Optimize>
-    <OutputPath>Bin\Release</OutputPath>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <ConsolePause>false</ConsolePause>
-  </PropertyGroup>
+
   <ItemGroup>
-    <Reference Include="System" />
+    <InternalsVisibleTo Include="FavroPlasticExtensionTests" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Provided by the Plastic client (embedded in its executables), so it must not be copied to the output. -->
     <Reference Include="issuetrackerinterface">
       <HintPath>..\lib\issuetrackerinterface.dll</HintPath>
-      <Private>False</Private>
+      <Private>false</Private>
     </Reference>
-    <Reference Include="log4net">
-      <HintPath>..\lib\log4net.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="utils">
-      <HintPath>..\lib\utils.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Newtonsoft.Json">
-      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Net.Http" />
+    <PackageReference Include="log4net" Version="3.3.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
-  <ItemGroup>
-    <Compile Include="FavroExtension.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="FavroExtensionFactory.cs" />
-    <Compile Include="Favro\Organization.cs" />
-    <Compile Include="Favro\OrganizationMember.cs" />
-    <Compile Include="Favro\Collection.cs" />
-    <Compile Include="Favro\CollectionMember.cs" />
-    <Compile Include="Favro\Widget.cs" />
-    <Compile Include="Favro\User.cs" />
-    <Compile Include="Favro\API\Connection.cs" />
-    <Compile Include="Favro\API\IConnection.cs" />
-    <Compile Include="Favro\API\Response.cs" />
-    <Compile Include="Favro\API\IFavroConnection.cs" />
-    <Compile Include="Favro\API\FavroApiFacade.cs" />
-    <Compile Include="Favro\Column.cs" />
-    <Compile Include="Favro\Card.cs" />
-    <Compile Include="Favro\CardAssignment.cs" />
-    <Compile Include="Favro\CardTask.cs" />
-    <Compile Include="Favro\CardTasklist.cs" />
-    <Compile Include="Favro\CardTag.cs" />
-    <Compile Include="Favro\CardAttachment.cs" />
-    <Compile Include="Favro\CardCustomField.cs" />
-    <Compile Include="Favro\CardBoardTime.cs" />
-    <Compile Include="Favro\FavroAttachment.cs" />
-    <Compile Include="Favro\CardComment.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Favro\" />
-    <Folder Include="Favro\API\" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="packages.config" />
-  </ItemGroup>
-  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+
 </Project>
