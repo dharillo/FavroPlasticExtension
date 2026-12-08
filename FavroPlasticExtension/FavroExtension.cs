@@ -52,7 +52,15 @@ namespace Codice.Client.IssueTracker.FavroExtension
         {
             this.configuration = configuration;
             this.logger = logger;
-            logger.Info("Favro issue tracker is initialized");
+            // Knowing which client interface assembly the extension was loaded against is the first thing needed
+            // to diagnose a failure after the Plastic client is updated.
+            logger.Info($"Favro issue tracker {GetAssemblyVersion(typeof(FavroExtension))} is initialized " +
+                $"(issuetrackerinterface {GetAssemblyVersion(typeof(IPlasticIssueTrackerExtension))})");
+        }
+
+        private static string GetAssemblyVersion(Type type)
+        {
+            return type.Assembly.GetName().Version?.ToString() ?? "unknown";
         }
 
         #region IPlasticIssueTrackerExtension implementation

@@ -12,7 +12,7 @@ This project is still under development. Some functionalities may not work as ex
 
 There are two options to install the plugin in your local client. You can build the plugin library from the source code or download the `FavroPlasticExtension` artifact (the whole folder) produced by the [GitHub Actions build](https://github.com/dharillo/FavroPlasticExtension/actions/workflows/build.yml).
 
-The extension is a `netstandard2.0` library, the same kind the Plastic SCM / Unity Version Control client uses for its own extensions, so it works on Windows, Linux and macOS clients. It is compiled against the `issuetrackerinterface.dll` from the client version 11.0.16.10784 (kept in `lib/`). That assembly is embedded in the client executables and is not copied to the output.
+The extension is a `netstandard2.0` library, the same kind the Plastic SCM / Unity Version Control client uses for its own extensions, so it works on Windows, Linux and macOS clients. It is compiled against the `issuetrackerinterface.dll` from the client version 11.0.16.10784 (kept in `lib/`), and has been tested with that client version on Linux. That assembly is embedded in the client executables and is not copied to the output. When the extension loads it writes the interface version it was loaded against to the client log (`favroextension - Favro issue tracker ... is initialized (issuetrackerinterface ...)`), which is the first thing to check if it stops working after the client is updated.
 
 ### Build from source
 

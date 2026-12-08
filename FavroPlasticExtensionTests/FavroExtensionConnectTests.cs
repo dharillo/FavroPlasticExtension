@@ -49,6 +49,17 @@ namespace Codice.Client.IssueTracker.FavroExtension
         }
 
         [Test]
+        public void Constructor_LogsTheVersionOfTheClientInterfaceItWasLoadedAgainst()
+        {
+            var interfaceVersion = typeof(IPlasticIssueTrackerExtension).Assembly.GetName().Version.ToString();
+
+            CreateUnconfiguredExtension();
+
+            logMock.Verify(x => x.Info(It.Is<object>(m =>
+                m.ToString().Contains($"issuetrackerinterface {interfaceVersion}"))), Times.Once);
+        }
+
+        [Test]
         public void Connect_OrganizationNotConfigured_DoesNotThrowAndWarns()
         {
             var sut = CreateUnconfiguredExtension();
