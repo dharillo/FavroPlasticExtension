@@ -101,20 +101,53 @@ namespace Codice.Client.IssueTracker.FavroExtension
             return columnsCache[widgetCommonId].Find(column => column.Name == name);
         }
 
+        /// <summary>
+        /// Prepares the connection with Favro. It must never throw: the Plastic client treats an exception here
+        /// as a broken extension and refuses to open the workspace, which would make a freshly installed (and
+        /// still unconfigured) extension unusable. While there is no connection the task queries return nothing.
+        /// </summary>
         public void Connect()
         {
-            connection = CreateConnection(configuration);
+            Disconnect();
             var organization = configuration.GetValue(KEY_ORGANIZATION);
-            connection.OrganizationId = organization;
-            apiMethods = new FavroApiFacade(connection, logger);
-            organizationInfo = apiMethods.GetOrganization(organization);
-            organizationShortName = GetOrganizationShortName();
+            if (string.IsNullOrWhiteSpace(organization))
+            {
+                logger.Warn("The Favro organization is not configured yet: set it in the issue tracker preferences");
+                return;
+            }
+            try
+            {
+                var newConnection = CreateConnection(configuration);
+                newConnection.OrganizationId = organization;
+                var newMethods = new FavroApiFacade(newConnection, logger);
+                var newOrganizationInfo = newMethods.GetOrganization(organization);
+                if (newOrganizationInfo == null)
+                {
+                    logger.Warn($"Unable to retrieve the Favro organization '{organization}'. Check the user, password and organization settings");
+                    return;
+                }
+                connection = newConnection;
+                apiMethods = newMethods;
+                organizationInfo = newOrganizationInfo;
+                organizationShortName = GetOrganizationShortName();
+            }
+            catch (Exception e)
+            {
+                logger.Error($"Unable to connect to Favro: {e.Message}", e);
+                Disconnect();
+            }
         }
+
+        private bool IsConnected => apiMethods != null;
 
         public void Disconnect()
         {
             connection = null;
             apiMethods = null;
+            organizationInfo = null;
+            organizationShortName = null;
+            usersCache = null;
+            columnsCache.Clear();
         }
 
         public bool TestConnection(IssueTrackerConfiguration configuration)
@@ -135,6 +168,10 @@ namespace Codice.Client.IssueTracker.FavroExtension
 
         public void LogCheckinResult(PlasticChangeset changeset, List<PlasticTask> tasks)
         {
+            if (!IsConnected)
+            {
+                return;
+            }
             string comment = CreateComment(changeset);
             foreach (var task in tasks)
             {
@@ -155,6 +192,10 @@ namespace Codice.Client.IssueTracker.FavroExtension
 
         public PlasticTask GetTaskForBranch(string fullBranchName)
         {
+            if (!IsConnected)
+            {
+                return null;
+            }
             var branchName = GetBranchName(fullBranchName);
             var cardId = GetCardSequentialIdFromBranchName(branchName);
             return GetTaskFromCardSequentialId(cardId);
@@ -176,12 +217,20 @@ namespace Codice.Client.IssueTracker.FavroExtension
 
         public void OpenTaskExternally(string taskId)
         {
+            if (!IsConnected)
+            {
+                return;
+            }
             Process.Start(GetExternalLink(GetCardSequentialIdFromTaskId(taskId)));
         }
 
         public List<PlasticTask> LoadTasks(List<string> taskIds)
         {
             var result = new List<PlasticTask>();
+            if (!IsConnected)
+            {
+                return result;
+            }
             foreach (var taskId in taskIds)
             {
                 var task = GetTaskFromCardSequentialId(GetCardSequentialIdFromTaskId(taskId));
@@ -195,6 +244,10 @@ namespace Codice.Client.IssueTracker.FavroExtension
 
         public List<PlasticTask> GetPendingTasks()
         {
+            if (!IsConnected)
+            {
+                return new List<PlasticTask>();
+            }
             var pendingCards = apiMethods.GetAssignedCards(GetCollectionId(), GetWidgetCommonId());
             return pendingCards.Where(card => card.Assignments.Find(assignee => !assignee.Completed) != null).Select(_ => ConvertToTask(_)).Where(task => task.CanBeLinked).ToList();
         }
@@ -208,6 +261,10 @@ namespace Codice.Client.IssueTracker.FavroExtension
         public void MarkTaskAsOpen(string taskId, string assignee)
         {
             // TODO: podria ser interesante asignar usuario a la tarjeta en caso de que no lo este previamente
+            if (!IsConnected)
+            {
+                return;
+            }
             var cardSequentialId = GetCardSequentialIdFromTaskId(taskId);
             var card = GetCardFromSequentialId(cardSequentialId);
             var doingColumnName = configuration.GetValue(KEY_DOING_COLUMN);
