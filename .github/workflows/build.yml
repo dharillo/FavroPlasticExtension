@@ -23,3 +23,23 @@ jobs:
         with:
           name: FavroPlasticExtension
           path: publish
+
+  msi:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Publish extension
+        run: dotnet publish FavroPlasticExtension/FavroPlasticExtension.csproj -c Release -o publish
+      - name: Install WiX
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add -g WixToolset.UI.wixext/5.0.2
+      - name: Build the MSI
+        run: wix build installer/windows/Package.wxs -ext WixToolset.UI.wixext -arch x64 -d Version=1.0.0 -d PublishDir=publish -o FavroPlasticExtension.msi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FavroPlasticExtension-msi
+          path: FavroPlasticExtension.msi

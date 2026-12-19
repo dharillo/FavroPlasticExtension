@@ -2,7 +2,8 @@ name: Release
 
 # Publishing a tag such as v1.0.0 builds the extension and attaches to a GitHub release:
 #  - FavroPlasticExtension.tar.gz (+ .sha256): the compiled extension with its dependencies
-#  - install.sh: installs it in a Plastic SCM / Unity Version Control client
+#  - install.sh: installs it in a Linux Plastic SCM / Unity Version Control client
+#  - FavroPlasticExtension.msi: installs it in a Windows client
 on:
   push:
     tags: ['v*']
@@ -11,7 +12,30 @@ permissions:
   contents: write
 
 jobs:
+  msi:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Publish extension
+        shell: bash
+        run: dotnet publish FavroPlasticExtension/FavroPlasticExtension.csproj -c Release -p:Version="${GITHUB_REF_NAME#v}" -o publish
+      - name: Install WiX
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add -g WixToolset.UI.wixext/5.0.2
+      - name: Build the MSI
+        shell: bash
+        run: wix build installer/windows/Package.wxs -ext WixToolset.UI.wixext -arch x64 -d Version="${GITHUB_REF_NAME#v}" -d PublishDir=publish -o FavroPlasticExtension.msi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FavroPlasticExtension-msi
+          path: FavroPlasticExtension.msi
+
   release:
+    needs: msi
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,10 +50,13 @@ jobs:
         run: |
           tar -czf FavroPlasticExtension.tar.gz --exclude='*.pdb' -C publish .
           sha256sum FavroPlasticExtension.tar.gz > FavroPlasticExtension.tar.gz.sha256
+      - uses: actions/download-artifact@v4
+        with:
+          name: FavroPlasticExtension-msi
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            FavroPlasticExtension.tar.gz FavroPlasticExtension.tar.gz.sha256 installer/install.sh \
+            FavroPlasticExtension.tar.gz FavroPlasticExtension.tar.gz.sha256 installer/install.sh FavroPlasticExtension.msi \
             --title "$GITHUB_REF_NAME" --generate-notes
