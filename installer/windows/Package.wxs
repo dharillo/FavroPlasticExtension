@@ -60,6 +60,7 @@
 
     <!-- The dialog asks for the client folder; the extension goes to its extensions\favro subfolder. -->
     <Property Id="WIXUI_INSTALLDIR" Value="CLIENTDIR" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(sys.SOURCEFILEDIR)license.rtf" />
     <ui:WixUI Id="WixUI_InstallDir" />
   </Package>
 </Wix>
