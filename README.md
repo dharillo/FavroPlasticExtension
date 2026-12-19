@@ -1,4 +1,4 @@
-# Favro - Plastic SCM integration
+﻿# Favro - Plastic SCM integration
 
 Issue tracker extension for Plastic SCM (now Unity Version Control) that uses Favro cards as tasks.
 
@@ -29,6 +29,10 @@ Options (pass them after `bash -s --` when piping, for example `... | bash -s --
 - `--dry-run`: show what would be done without changing anything.
 
 The script has been tested on Linux against a simulated client folder. The macOS and Windows client folders are not detected: on macOS you can try `--client-dir`, and on Windows follow the manual steps below.
+
+### Quick install (Windows)
+
+Download `FavroPlasticExtension.msi` from the [latest release](https://github.com/dharillo/FavroPlasticExtension/releases/latest) and run it (it asks for administrator rights). The installer detects the client folder (by default `C:\Program Files\PlasticSCM5\client`; you can change it), copies the extension to `extensions\favro` and adds the `Favro=` line to `customextensions.conf`, keeping any other entries. Close the Plastic SCM / Unity VCS client first and restart it afterwards. The MSI is not code-signed, so Windows SmartScreen may warn about an unknown publisher. Uninstall it from *Apps > Installed apps*; that also removes the line from `customextensions.conf`.
 
 ### Manual install
 
