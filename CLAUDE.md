@@ -18,7 +18,7 @@ dotnet publish FavroPlasticExtension/FavroPlasticExtension.csproj -c Release -o 
 
 Run a single test/fixture with `dotnet test --filter "FullyQualifiedName~GetCard"` (NUnit; test classes are partial `FavroApiFacadeTests.<Method>.cs`).
 
-No linter is configured. `lib/issuetrackerinterface.dll` (assembly version 11.0.16.10784, extracted from the Linux client, where it is embedded in `cm`/`linplasticx`) is the only checked-in binary: it is referenced with `Private=false` because the client provides it at runtime. Other dependencies come from NuGet (log4net 3.x, Newtonsoft.Json 13.x; tests: NUnit 3, Moq 4.16).
+No linter is configured. `lib/issuetrackerinterface.dll` (assembly version 11.0.16.10740, taken from the Windows client folder; the Linux client embeds a 10784 build in `cm`/`linplasticx` with an identical API) is the only checked-in binary: it is referenced with `Private=false` because the client provides it at runtime. **Keep it at the oldest client interface you want to support**: the extension's reference records that exact version, and .NET fails to load it ("Could not load file or assembly 'issuetrackerinterface, Version=...'") on any client whose interface is older. A newer client is fine. This broke Windows 10740 when it was compiled against the 10784 Linux build. Other dependencies come from NuGet (log4net 3.x, Newtonsoft.Json 13.x; tests: NUnit 3, Moq 4.16).
 
 ## Distribution
 
