@@ -28,7 +28,7 @@ jobs:
           wix extension add -g WixToolset.UI.wixext/5.0.2
       - name: Build the MSI
         shell: bash
-        run: wix build installer/windows/Package.wxs -ext WixToolset.UI.wixext -arch x64 -d Version="${GITHUB_REF_NAME#v}" -d PublishDir=publish -o FavroPlasticExtension.msi
+        run: wix build installer/windows/Package.wxs -ext WixToolset.UI.wixext -arch x64 -d Version="${GITHUB_REF_NAME#v}" -d PublishDir="${{ github.workspace }}/publish" -o FavroPlasticExtension.msi
       - uses: actions/upload-artifact@v4
         with:
           name: FavroPlasticExtension-msi

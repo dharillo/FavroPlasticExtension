@@ -40,7 +40,7 @@
         <Exclude Files="$(PublishDir)\**\*.pdb" />
       </Files>
       <Component Id="RegisterScript" Guid="8D1A9B1E-2C4F-4E55-A0B2-7E2A53D0C9F1">
-        <File Id="RegisterPs1" Source="register-extension.ps1" KeyPath="yes" />
+        <File Id="RegisterPs1" Source="$(sys.SOURCEFILEDIR)register-extension.ps1" KeyPath="yes" />
       </Component>
     </ComponentGroup>
 
