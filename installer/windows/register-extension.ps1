@@ -9,7 +9,10 @@ param(
     [Parameter(Mandatory)][string]$ClientDir
 )
 $ErrorActionPreference = 'Stop'
-$ClientDir = $ClientDir.TrimEnd('\')
+$log = Join-Path $env:TEMP 'favro-register.log'
+try {
+# The MSI passes "<folder>\." so that the argument never ends in a backslash (PowerShell would read \" as an escaped quote).
+$ClientDir = [IO.Path]::GetFullPath($ClientDir).TrimEnd('\')
 $conf = Join-Path $ClientDir 'customextensions.conf'
 $entry = 'Favro=extensions/favro/FavroPlasticExtension.dll'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -44,4 +47,8 @@ if ($new.Count -eq 0) {
     if (Test-Path -LiteralPath $conf) { Remove-Item -LiteralPath $conf }
 } else {
     [IO.File]::WriteAllText($conf, (($new -join $eol) + $eol), $utf8)
+}
+} catch {
+    "$(Get-Date -Format s) $Action '$ClientDir': $($_ | Out-String)" | Add-Content -LiteralPath $log
+    exit 1
 }
