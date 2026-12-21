@@ -170,10 +170,10 @@ namespace Codice.Client.IssueTracker.FavroExtension
 
         public bool TestConnection(IssueTrackerConfiguration configuration)
         {
-            var testConnection = connectionFactory(configuration);
-            var testMethods = new FavroApiFacade(testConnection, logger);
             try
             {
+                var testConnection = connectionFactory(configuration);
+                var testMethods = new FavroApiFacade(testConnection, logger);
                 return testMethods.GetOrganization(testConnection.OrganizationId) != null;
             }
             catch (Exception)

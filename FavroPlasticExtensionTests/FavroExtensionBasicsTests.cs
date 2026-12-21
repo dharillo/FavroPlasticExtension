@@ -67,5 +67,19 @@ namespace Codice.Client.IssueTracker.FavroExtension
 
             Assert.IsFalse(result);
         }
+
+        [Test]
+        public void TestConnection_NullOrganization_ReturnsFalse()
+        {
+            var sut = CreateExtension("");
+            var parameters = new List<IssueTrackerConfigurationParameter>
+            {
+                new IssueTrackerConfigurationParameter(FavroExtension.KEY_USER, "user@example.com", IssueTrackerConfigurationParameterType.User, false),
+                new IssueTrackerConfigurationParameter(FavroExtension.KEY_PASSWORD, string.Empty, IssueTrackerConfigurationParameterType.Password, false),
+                new IssueTrackerConfigurationParameter(FavroExtension.KEY_ORGANIZATION, null, IssueTrackerConfigurationParameterType.Text, true),
+            };
+
+            Assert.IsFalse(sut.TestConnection(new IssueTrackerConfiguration(ExtensionWorkingMode.TaskOnBranch, parameters)));
+        }
     }
 }
