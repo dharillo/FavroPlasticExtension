@@ -41,6 +41,7 @@ namespace Codice.Client.IssueTracker.FavroExtension
         private const string EXTENSION_NAME = "Favro extension";
         private readonly IssueTrackerConfiguration configuration;
         private readonly ILog logger;
+        private readonly Func<IssueTrackerConfiguration, IFavroConnection> connectionFactory;
         private IFavroConnection connection;
         private FavroApiFacade apiMethods;
         private Organization organizationInfo;
@@ -49,9 +50,18 @@ namespace Codice.Client.IssueTracker.FavroExtension
         private Dictionary<string, List<Column>> columnsCache = new Dictionary<string, List<Column>>();
 
         internal FavroExtension(IssueTrackerConfiguration configuration, ILog logger)
+            : this(configuration, logger, null)
+        {
+        }
+
+        /// <summary>
+        /// Testability seam: allows replacing the creation of the Favro connection.
+        /// </summary>
+        internal FavroExtension(IssueTrackerConfiguration configuration, ILog logger, Func<IssueTrackerConfiguration, IFavroConnection> connectionFactory)
         {
             this.configuration = configuration;
             this.logger = logger;
+            this.connectionFactory = connectionFactory ?? CreateConnection;
             // Knowing which client interface assembly the extension was loaded against is the first thing needed
             // to diagnose a failure after the Plastic client is updated.
             logger.Info($"Favro issue tracker {GetAssemblyVersion(typeof(FavroExtension))} is initialized " +
@@ -125,7 +135,7 @@ namespace Codice.Client.IssueTracker.FavroExtension
             }
             try
             {
-                var newConnection = CreateConnection(configuration);
+                var newConnection = connectionFactory(configuration);
                 newConnection.OrganizationId = organization;
                 var newMethods = new FavroApiFacade(newConnection, logger);
                 var newOrganizationInfo = newMethods.GetOrganization(organization);
@@ -160,7 +170,7 @@ namespace Codice.Client.IssueTracker.FavroExtension
 
         public bool TestConnection(IssueTrackerConfiguration configuration)
         {
-            var testConnection = CreateConnection(configuration);
+            var testConnection = connectionFactory(configuration);
             var testMethods = new FavroApiFacade(testConnection, logger);
             try
             {
