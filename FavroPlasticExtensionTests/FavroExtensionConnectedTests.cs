@@ -365,6 +365,26 @@ namespace Codice.Client.IssueTracker.FavroExtension
         }
 
         [Test]
+        public void ConvertToTask_AssigneeMissingFromUsers_UsesTheUserIdAsOwnerAndWarns()
+        {
+            cardsJson = Entities(Card("c1", 12, "col-todo", ("u-ghost", false)));
+
+            var task = CreateConnected().GetTaskForBranch("/main/[GOL-12]");
+
+            Assert.AreEqual("u-ghost", task.Owner);
+            Assert.IsTrue(task.CanBeLinked);
+            logMock.Verify(x => x.Warn(It.Is<object>(m => m.ToString().Contains("u-ghost"))), Times.AtLeastOnce);
+        }
+
+        [Test]
+        public void ConvertToTask_AssigneeMissingFromUsers_CurrentUserStillWins()
+        {
+            cardsJson = Entities(Card("c1", 12, "col-todo", ("u-ghost", false), ("u-me", false)));
+
+            Assert.AreEqual(ME, CreateConnected().GetTaskForBranch("/main/[GOL-12]").Owner);
+        }
+
+        [Test]
         public void ConvertToTask_ColumnNotInTheWidget_StatusUnknown()
         {
             cardsJson = Entities(Card("c1", 12, "col-missing", ("u-me", false)));

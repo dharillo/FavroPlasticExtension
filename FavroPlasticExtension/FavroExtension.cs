@@ -407,7 +407,7 @@ namespace Codice.Client.IssueTracker.FavroExtension
                 CheckExistsUsersCache();
                 // If the plastic user is in the asignments list, assume he is the owner
                 var currentUserMail = configuration.GetValue(KEY_USER);
-                var currentUser = card.Assignments.Find(assignee => usersCache[assignee.UserId].Email == currentUserMail);
+                var currentUser = card.Assignments.Find(assignee => GetUserEmail(assignee.UserId) == currentUserMail);
                 CardAssignment firstPending = null;
                 if (currentUser == null)
                 {
@@ -416,7 +416,7 @@ namespace Codice.Client.IssueTracker.FavroExtension
                         firstPending = card.Assignments[0];
                 }
                 var owner = currentUser != null ? currentUser : firstPending;
-                string userMail = owner != null ? usersCache[owner.UserId].Email : "unknown";
+                string userMail = owner != null ? GetUserEmail(owner.UserId) : "unknown";
                 var column = FindColumn(card);
                 string status = column != null ? column.Name : "unknown";
                 result = new PlasticTask
@@ -430,6 +430,20 @@ namespace Codice.Client.IssueTracker.FavroExtension
                 };
             }
             return result;
+        }
+
+        /// <summary>
+        /// Email of the user, or the user id itself when the user is not among the organization users
+        /// (for example, a user removed from the organization that is still assigned to a card).
+        /// </summary>
+        private string GetUserEmail(string userId)
+        {
+            if (usersCache.TryGetValue(userId, out var user))
+            {
+                return user.Email;
+            }
+            logger.Warn($"The Favro user '{userId}' assigned to a card was not found in the organization users");
+            return userId;
         }
 
         private string GetDescription(Card card)
