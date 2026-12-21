@@ -128,21 +128,21 @@ namespace FavroPlasticExtension.Favro.API
             NameValueCollection parameters = new NameValueCollection();
             parameters.Add("unique", "true");
             parameters.Add("archived", "false");
-            if (widgetCommonId == "" && collectionId == "")
+            if (string.IsNullOrEmpty(widgetCommonId) && string.IsNullOrEmpty(collectionId))
             {
                 parameters.Add("todoList", "true");
             }
-            else if (widgetCommonId != "")
+            else if (!string.IsNullOrEmpty(widgetCommonId))
             {
                 parameters.Add("widgetCommonId", widgetCommonId);
             }
-            else if (collectionId != "")
+            else if (!string.IsNullOrEmpty(collectionId))
             {
                 parameters.Add("collectionId", collectionId);
             }
 
             var cards = GetAllPagesFromEndpoint<Card>(ENDPOINT_CARDS, parameters, "Unexpected error while retrieving assigned cards");
-            if (cards.Count == 0 && (collectionId != "" || widgetCommonId != ""))
+            if (cards.Count == 0 && (!string.IsNullOrEmpty(collectionId) || !string.IsNullOrEmpty(widgetCommonId)))
             {
                 return GetAssignedCards("", "");
             }
