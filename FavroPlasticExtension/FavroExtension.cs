@@ -268,7 +268,7 @@ namespace Codice.Client.IssueTracker.FavroExtension
 
         public void MarkTaskAsOpen(string taskId, string assignee)
         {
-            // TODO: podria ser interesante asignar usuario a la tarjeta en caso de que no lo este previamente
+            // TODO: it could be useful to assign the user to the card when it is not assigned yet
             if (!IsConnected)
             {
                 return;

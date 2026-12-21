@@ -51,5 +51,6 @@ Three layers, top to bottom:
 
 ## Notes
 
+- This is a public repository: everything published to GitHub (code, comments, commit messages, PR titles and descriptions, review replies, release notes) is written in English, even when the conversation with the maintainer is in another language.
 - Source files carry an LGPL license header and a UTF-8 BOM; keep both when creating files.
 - `FavroApiFacade` is `internal`; the test project gets access via `InternalsVisibleTo` items in `FavroPlasticExtension.csproj`.
