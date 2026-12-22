@@ -22,7 +22,7 @@
       <HintPath>..\lib\issuetrackerinterface.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <PackageReference Include="log4net" Version="3.3.1" />
+    <PackageReference Include="log4net" Version="3.6.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 
