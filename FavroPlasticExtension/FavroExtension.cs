@@ -41,6 +41,7 @@ namespace Codice.Client.IssueTracker.FavroExtension
         private const string EXTENSION_NAME = "Favro extension";
         private readonly IssueTrackerConfiguration configuration;
         private readonly ILog logger;
+        private readonly Func<IssueTrackerConfiguration, IFavroConnection> connectionFactory;
         private IFavroConnection connection;
         private FavroApiFacade apiMethods;
         private Organization organizationInfo;
@@ -49,9 +50,18 @@ namespace Codice.Client.IssueTracker.FavroExtension
         private Dictionary<string, List<Column>> columnsCache = new Dictionary<string, List<Column>>();
 
         internal FavroExtension(IssueTrackerConfiguration configuration, ILog logger)
+            : this(configuration, logger, null)
+        {
+        }
+
+        /// <summary>
+        /// Testability seam: allows replacing the creation of the Favro connection.
+        /// </summary>
+        internal FavroExtension(IssueTrackerConfiguration configuration, ILog logger, Func<IssueTrackerConfiguration, IFavroConnection> connectionFactory)
         {
             this.configuration = configuration;
             this.logger = logger;
+            this.connectionFactory = connectionFactory ?? CreateConnection;
             // Knowing which client interface assembly the extension was loaded against is the first thing needed
             // to diagnose a failure after the Plastic client is updated.
             logger.Info($"Favro issue tracker {GetAssemblyVersion(typeof(FavroExtension))} is initialized " +
@@ -125,7 +135,7 @@ namespace Codice.Client.IssueTracker.FavroExtension
             }
             try
             {
-                var newConnection = CreateConnection(configuration);
+                var newConnection = connectionFactory(configuration);
                 newConnection.OrganizationId = organization;
                 var newMethods = new FavroApiFacade(newConnection, logger);
                 var newOrganizationInfo = newMethods.GetOrganization(organization);
@@ -160,10 +170,10 @@ namespace Codice.Client.IssueTracker.FavroExtension
 
         public bool TestConnection(IssueTrackerConfiguration configuration)
         {
-            var testConnection = CreateConnection(configuration);
-            var testMethods = new FavroApiFacade(testConnection, logger);
             try
             {
+                var testConnection = connectionFactory(configuration);
+                var testMethods = new FavroApiFacade(testConnection, logger);
                 return testMethods.GetOrganization(testConnection.OrganizationId) != null;
             }
             catch (Exception)
@@ -397,7 +407,7 @@ namespace Codice.Client.IssueTracker.FavroExtension
                 CheckExistsUsersCache();
                 // If the plastic user is in the asignments list, assume he is the owner
                 var currentUserMail = configuration.GetValue(KEY_USER);
-                var currentUser = card.Assignments.Find(assignee => usersCache[assignee.UserId].Email == currentUserMail);
+                var currentUser = card.Assignments.Find(assignee => GetUserEmail(assignee.UserId) == currentUserMail);
                 CardAssignment firstPending = null;
                 if (currentUser == null)
                 {
@@ -406,7 +416,7 @@ namespace Codice.Client.IssueTracker.FavroExtension
                         firstPending = card.Assignments[0];
                 }
                 var owner = currentUser != null ? currentUser : firstPending;
-                string userMail = owner != null ? usersCache[owner.UserId].Email : "unknown";
+                string userMail = owner != null ? GetUserEmail(owner.UserId) : "unknown";
                 var column = FindColumn(card);
                 string status = column != null ? column.Name : "unknown";
                 result = new PlasticTask
@@ -420,6 +430,20 @@ namespace Codice.Client.IssueTracker.FavroExtension
                 };
             }
             return result;
+        }
+
+        /// <summary>
+        /// Email of the user, or the user id itself when the user is not among the organization users
+        /// (for example, a user removed from the organization that is still assigned to a card).
+        /// </summary>
+        private string GetUserEmail(string userId)
+        {
+            if (usersCache.TryGetValue(userId, out var user))
+            {
+                return user.Email;
+            }
+            logger.Warn($"The Favro user '{userId}' assigned to a card was not found in the organization users");
+            return userId;
         }
 
         private string GetDescription(Card card)

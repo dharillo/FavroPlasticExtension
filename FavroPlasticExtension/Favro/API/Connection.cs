@@ -283,8 +283,9 @@ namespace FavroPlasticExtension.Favro.API
             Response response;
             var previousPage = previousPageResponse.GetPageNumber();
             var requestId = previousPageResponse.GetRequestId();
-            if (parameters == null)
-                parameters = new NameValueCollection();
+            // Work on a copy: the caller reuses its collection for every page, and adding to it would
+            // accumulate page/requestId values (page=1&page=2...) in the following requests.
+            parameters = parameters == null ? new NameValueCollection() : new NameValueCollection(parameters);
 
             parameters.Add("page", (previousPage + 1).ToString());
             parameters.Add("requestId", requestId);
